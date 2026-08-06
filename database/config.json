@@ -1,0 +1,7 @@
+{
+  "store_name": "RajaTopUp",
+  "invoice_prefix": "RTU",
+  "invoice_expired_minutes": 15,
+  "currency": "IDR",
+  "qris_fee_percent": 0.7
+}

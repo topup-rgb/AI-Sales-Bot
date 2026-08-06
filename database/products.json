@@ -1,0 +1,32 @@
+[
+  {
+    "game": "Free Fire",
+    "name": "5 Diamond",
+    "price": 774,
+    "status": "aktif"
+  },
+  {
+    "game": "Free Fire",
+    "name": "10 Diamond",
+    "price": 1548,
+    "status": "aktif"
+  },
+  {
+    "game": "Free Fire",
+    "name": "100 Diamond",
+    "price": 10000,
+    "status": "aktif"
+  },
+  {
+    "game": "Mobile Legends",
+    "name": "86 Diamond",
+    "price": 20000,
+    "status": "aktif"
+  },
+  {
+    "game": "Honor of Kings",
+    "name": "80 Token",
+    "price": 15000,
+    "status": "aktif"
+  }
+]

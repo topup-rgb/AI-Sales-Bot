@@ -1,0 +1,25 @@
+[
+  {
+    "code": "DANA",
+    "number": "083172927610",
+    "name": "Rahmad Rizki",
+    "fee_percent": 0
+  },
+  {
+    "code": "GOPAY",
+    "number": "083172927610",
+    "name": "RajaTopUp",
+    "fee_percent": 0
+  },
+  {
+    "code": "SEABANK",
+    "number": "901719133159",
+    "name": "NURAINI",
+    "fee_percent": 0
+  },
+  {
+    "code": "QRIS",
+    "image": "qris.png",
+    "fee_percent": 0.7
+  }
+]

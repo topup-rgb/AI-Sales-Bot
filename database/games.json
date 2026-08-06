@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "name": "Free Fire",
+    "code": "FF",
+    "require_player_id": true,
+    "require_zone_id": false,
+    "status": "aktif"
+  },
+  {
+    "id": 2,
+    "name": "Mobile Legends",
+    "code": "ML",
+    "require_player_id": true,
+    "require_zone_id": true,
+    "status": "aktif"
+  },
+  {
+    "id": 3,
+    "name": "PUBG Mobile",
+    "code": "PUBGM",
+    "require_player_id": true,
+    "require_zone_id": false,
+    "status": "aktif"
+  },
+  {
+    "id": 4,
+    "name": "Honor of Kings",
+    "code": "HOK",
+    "require_player_id": true,
+    "require_zone_id": false,
+    "status": "aktif"
+  }
+]
