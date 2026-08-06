@@ -11,6 +11,39 @@ export async function handleAI(phone, message) {
 
 const context = await getContext(phone);
 
+if(
+    customer.step === "CONFIRM_PRODUCT"
+    &&
+    /^[0-9]+$/.test(message)
+){
+
+    await setCustomer(phone,{
+        step:"PLAYER_ID",
+        player_id:message
+    });
+
+
+    return `
+✅ Player ID diterima
+
+🎮 Game:
+${customer.game}
+
+💎 Produk:
+${customer.product}
+
+💰 Harga:
+Rp${customer.price.toLocaleString("id-ID")}
+
+
+Lanjut pilih pembayaran:
+1. DANA
+2. QRIS
+3. Transfer
+`;
+
+}
+
 console.log("AI CONTEXT:", context);
 console.log("MEMORY CUSTOMER:", customer);
 
