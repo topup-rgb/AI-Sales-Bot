@@ -1,12 +1,18 @@
 import { detectIntent } from "./intentService.js";
 import { getCustomer, setCustomer } from "./conversationService.js";
-import { findGame, getProductsByGame } from "./productService.js";
+import { findGame, getProductsByGame, searchProduct, getProductList } from "./productService.js";
 import { getLastOrder, checkExpired, expireOrder } from "./orderService.js";
 import { askGPT } from "./gptService.js";
+import { getContext } from "./contextService.js";
 
 export async function handleAI(phone, message) {
 
     const customer = await getCustomer(phone);
+
+const context = await getContext(phone);
+
+console.log("AI CONTEXT:", context);
+console.log("MEMORY CUSTOMER:", customer);
 
     const order = await getLastOrder(phone);
 
@@ -30,8 +36,9 @@ const intent = await detectIntent(message);
 
     switch (intent) {
 
-        case "GREETING":
-            return greeting();
+case "GREETING":
+
+return await greeting(phone);
 
         case "SELECT_GAME":
             return await pilihGame(phone, message);
@@ -52,52 +59,69 @@ const intent = await detectIntent(message);
 
 }
 
-function greeting() {
+async function greeting(phone){
+
+    await setCustomer(phone,{
+        step:"SELECT_GAME"
+    });
+
 
     return `👋 Halo, selamat datang di RajaTopUp.
 
-🎮 Silakan pilih game:
+🎮 Mau top up game apa?
 
-1️⃣ Free Fire
-2️⃣ Mobile Legends
-3️⃣ Honor of Kings
+1. Free Fire
+2. Mobile Legends
+3. Honor of Kings
 
-Ketik nama game.
+Ketik nama game ya kak.`;
 
-Contoh:
+}
+
+async function pilihGame(phone, message){
+
+    const game = await findGame(message);
+
+
+    if(!game){
+
+        return `🎮 Game belum ditemukan.
+
+Coba ketik:
 FF
 ML
 HOK`;
 
-}
-
-async function pilihGame(phone, message) {
-
-    const game = await findGame(message);
-
-    if (!game) {
-        return "❌ Game tidak ditemukan.";
     }
 
-    await setCustomer(phone, {
-        game: game.name,
-        step: "SELECT_PRODUCT"
+
+    await setCustomer(phone,{
+        step:"SELECT_PRODUCT",
+        game:game.name
     });
 
-    const products = await getProductsByGame(game.name);
 
-    if (!products.length) {
-        return `❌ Produk untuk ${game.name} belum tersedia.`;
-    }
 
-    let text = `🎮 ${game.name}\n\n`;
-    text += "Silakan pilih produk:\n\n";
+    const products =
+        await getProductsByGame(game.name);
 
-    products.slice(0, 15).forEach(product => {
-        text += `• ${product.name} - Rp${product.price.toLocaleString("id-ID")}\n`;
+
+
+    let text =
+`🔥 ${game.name}
+
+Pilih produk:
+
+`;
+
+
+    products.forEach((p,i)=>{
+
+        text += `${i+1}. ${p.name} - Rp${p.price.toLocaleString("id-ID")}\n`;
+
     });
 
-    text += "\nKetik nominal atau nama produk.";
+
 
     return text;
 

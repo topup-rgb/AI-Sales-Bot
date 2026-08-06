@@ -1,58 +1,144 @@
 import fs from "fs/promises";
 
-const gamesFile = "./database/games.json";
-const productsFile = "./database/products.json";
 
-async function loadGames() {
-    const data = await fs.readFile(gamesFile, "utf8");
-    return JSON.parse(data);
-}
+const PRODUCT_FILE = "./database/products.json";
 
-async function loadProducts() {
-    const data = await fs.readFile(productsFile, "utf8");
-    return JSON.parse(data);
-}
 
-export async function findGame(text) {
+async function loadProducts(){
 
-    text = text.toLowerCase().trim();
+    try{
 
-    const games = await loadGames();
+        const data = await fs.readFile(
+            PRODUCT_FILE,
+            "utf8"
+        );
 
-    for (const game of games) {
+        return JSON.parse(data);
 
-        if (
-            text === game.code.toLowerCase() ||
-            text.includes(game.name.toLowerCase())
-        ) {
-            return game;
-        }
+    }catch{
+
+        return [];
 
     }
 
-    return null;
-
 }
 
-export async function getProductsByGame(gameName) {
+
+
+export async function getProductsByGame(game){
 
     const products = await loadProducts();
 
+
     return products.filter(product =>
-        product.game.toLowerCase() === gameName.toLowerCase() &&
+
+        product.game?.toLowerCase() === game.toLowerCase()
+        &&
         product.status === "aktif"
+
     );
 
 }
 
-export async function findProduct(gameName, text) {
 
-    text = text.toLowerCase();
 
-    const products = await getProductsByGame(gameName);
 
-    return products.find(product =>
-        product.name.toLowerCase().includes(text)
-    ) || null;
+export async function searchProduct(game, text){
+
+    const products = await getProductsByGame(game);
+
+
+    const keyword = text
+        .toLowerCase()
+        .replace(/diamond|dm|d|isi|topup|top up/g,"")
+        .trim();
+
+
+
+    return products.find(product => {
+
+
+        const name =
+            product.name.toLowerCase();
+
+
+
+        const price =
+            String(product.price);
+
+
+
+        return (
+            name.includes(keyword)
+            ||
+            price.includes(keyword)
+        );
+
+
+    }) || null;
+
+}
+
+
+
+
+
+export async function getProductList(game){
+
+    const products =
+        await getProductsByGame(game);
+
+
+
+    return products
+        .slice(0,10)
+        .map((p,index)=>
+            `${index+1}. ${p.name} - Rp${p.price}`
+        )
+        .join("\n");
+
+}
+
+export async function findGame(text){
+
+    const games = [
+        {
+            name:"Free Fire",
+            keywords:[
+                "ff",
+                "free fire",
+                "freefire"
+            ]
+        },
+        {
+            name:"Mobile Legends",
+            keywords:[
+                "ml",
+                "mobile legend",
+                "mobile legends",
+                "mlbb"
+            ]
+        },
+        {
+            name:"Honor of Kings",
+            keywords:[
+                "hok",
+                "honor",
+                "honor of kings"
+            ]
+        }
+    ];
+
+
+    const message = text
+        .toLowerCase()
+        .trim();
+
+
+    return games.find(game =>
+        game.keywords.some(key =>
+            message.includes(key)
+        )
+    );
 
 }

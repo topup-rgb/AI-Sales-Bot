@@ -1,69 +1,73 @@
 import fs from "fs/promises";
 
-const file = "./database/customers.json";
+const FILE = "./database/conversations.json";
 
-async function load() {
+
+async function loadConversation(){
 
     try {
 
-        const data = await fs.readFile(file, "utf8");
-
+        const data = await fs.readFile(FILE,"utf8");
         return JSON.parse(data);
 
     } catch {
 
-        return [];
+        return {};
 
     }
 
 }
 
-async function save(data) {
 
-    await fs.writeFile(file, JSON.stringify(data, null, 2));
+async function saveConversation(data){
 
-}
-
-export async function getCustomer(phone) {
-
-    const customers = await load();
-
-    return customers.find(c => c.phone === phone) || null;
+    await fs.writeFile(
+        FILE,
+        JSON.stringify(data,null,2)
+    );
 
 }
 
-export async function setCustomer(phone, update) {
 
-    const customers = await load();
+export async function getCustomer(phone){
 
-    const index = customers.findIndex(c => c.phone === phone);
+    const data = await loadConversation();
 
-    if (index === -1) {
-
-        customers.push({
-            phone,
-            ...update
-        });
-
-    } else {
-
-        customers[index] = {
-            ...customers[index],
-            ...update
-        };
-
-    }
-
-    await save(customers);
+    return data[phone] || {
+        step:"START"
+    };
 
 }
 
-export async function resetCustomer(phone) {
 
-    const customers = await load();
 
-    const data = customers.filter(c => c.phone !== phone);
+export async function setCustomer(phone,value){
 
-    await save(data);
+    const data = await loadConversation();
+
+    data[phone] = {
+
+        ...(data[phone] || {}),
+
+        ...value,
+
+        updated_at:new Date().toISOString()
+
+    };
+
+
+    await saveConversation(data);
+
+}
+
+
+
+export async function clearCustomer(phone){
+
+    const data = await loadConversation();
+
+    delete data[phone];
+
+    await saveConversation(data);
 
 }
